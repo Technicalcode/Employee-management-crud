@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management & Salary Calculator</title>
+    <style>
+        /* --- General & Layout Enhancements --- */
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f7;
+            margin: 0;
+            padding: 20px;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #10b981;
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #10b981;
+            font-size: 2.5rem;
+        }
+        
+        /* --- Main Content Layout --- */
+        .top-utility-section {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            align-items: flex-start;
+        }
+        
+        .crud-form-wrapper {
+            flex-grow: 1;
+        }
+
+        /* --- Salary Calculator Styles --- */
+        .salary-calc-section {
+            width: 350px;
+            flex-shrink: 0;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #374151;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+            height: fit-content;
+        }
+
+        .salary-calc-section h3 {
+            color: #10b981;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #4b5563;
+            padding-bottom: 5px;
+        }
+
+        .salary-calc-section input[type="number"] {
+            width: calc(100% - 24px);
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background-color: #4b5563;
+            color: white;
+        }
+
+        .salary-calc-section button {
+            width: 100%;
+            padding: 10px;
+            background-color: #f59e0b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .salary-calc-section button:hover {
+            background-color: #d97706;
+        }
+
+        .breakdown-result div {
+            padding: 5px 0;
+            border-bottom: 1px dashed #6b7280;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .breakdown-result strong {
+            color: #10b981;
+        }
+
+        /* --- Form Enhancements --- */
+        .crud-form {
+            display: flex;
+            gap: 15px;
+            padding: 25px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            background-color: #f9fafb;
+            align-items: center;
+        }
+
+        .form-group {
+            flex-grow: 1;
+        }
+
+        .crud-form input[type="text"],
+        .crud-form input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        .crud-form input:focus {
+            border-color: #10b981;
+            outline: none;
+        }
+
+        .crud-form button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        #submitButton {
+            background-color: #10b981;
+            color: white;
+        }
+
+        #clearButton {
+            background-color: #6b7280;
+            color: white;
+        }
+
+        /* --- Search Bar & Table --- */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        #searchBox {
+            padding: 10px 15px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            width: 300px;
+            font-size: 1rem;
+        }
+
+        h2 {
+            color: #374151;
+            border-left: 5px solid #10b981;
+            padding-left: 10px;
+            margin-top: 30px;
+        }
+
+        .employee-table {
+            width: 100%;
+            border-collapse: separate; 
+            border-spacing: 0;
+            text-align: left;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .employee-table th, .employee-table td {
+            padding: 14px 20px;
+        }
+
+        .employee-table th {
+            background-color: #374151;
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .employee-table tbody tr:nth-child(even) {
+            background-color: #f3f4f6;
+        }
+
+        .edit-btn { background-color: #f59e0b; }
+        .delete-btn { background-color: #ef4444; }
+
+        /* ======================================= */
+        /* --- RESPONSIVENESS (Media Queries) --- */
+        /* ======================================= */
+
+        @media (max-width: 1200px) {
+            .top-utility-section {
+                flex-direction: column;
+            }
+
+            .salary-calc-section {
+                width: 100%;
+                max-width: 500px;
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 10px;
+            }
+
+            .crud-form {
+                flex-direction: column;
+            }
+
+            .crud-form button {
+                width: 100%;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            #searchBox {
+                width: 100%;
+                margin-top: 10px;
+            }
+
+            /* Make table columns less padded and wrap */
+            .employee-table th, .employee-table td {
+                padding: 10px 5px;
+                font-size: 0.8em;
+            }
+
+            /* Stack Actions column buttons */
+            .employee-table td:last-child {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Employee Management & Salary Tools 📊</h1>
+        
+        <div id="message"></div>
+
+        <div class="top-utility-section">
+            <div class="crud-form-wrapper">
+                <form class="crud-form" id="employeeForm">
+                    <input type="hidden" id="employeeId" value="">
+                    <div class="form-group">
+                        <input type="text" id="employeeName" placeholder="Employee Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="employeeSalary" placeholder="Salary" required>
+                    </div>
+                    <button type="submit" id="submitButton">➕ Create Employee</button>
+                    <button type="button" id="clearButton">✖️ Clear Form</button>
+                </form>
+            </div>
+
+            <div class="salary-calc-section">
+                <h3>Salary Breakdown Calculator</h3>
+                <input type="number" id="annualSalaryInput" placeholder="Enter Gross Annual Salary" value="60000" min="0">
+                <button onclick="calculateSalaryBreakdown()">Calculate Breakdown</button>
+
+                <div class="breakdown-result" id="salaryBreakdownResult">
+                    <div>Monthly Gross: <strong id="monthlyGross">$5,000.00</strong></div>
+                    <div>Weekly Gross: <strong id="weeklyGross">$1,153.85</strong></div>
+                    <div>Hourly Rate (2080 hrs/yr): <strong id="hourlyRate">$28.85</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <h2>Current Employees</h2>
+            <input type="text" id="searchBox" placeholder="Search by Name or DB ID..." onkeyup="filterTable()">
+        </div>
+
+        <table class="employee-table">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>DB ID</th>
+                    <th>Name</th>
+                    <th>Salary</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="employeeTableBody">
+                </tbody>
+        </table>
+    </div>
+
+    <script>
+        // --- Existing CRUD JS (UNCHANGED) ---
+        const API_URL = 'http://localhost:3001/employees';
+        const form = document.getElementById('employeeForm');
+        const employeeIdInput = document.getElementById('employeeId');
+        const employeeNameInput = document.getElementById('employeeName');
+        const employeeSalaryInput = document.getElementById('employeeSalary');
+        const submitButton = document.getElementById('submitButton');
+        const clearButton = document.getElementById('clearButton');
+        const tableBody = document.getElementById('employeeTableBody');
+        const messageBox = document.getElementById('message');
+        let allEmployees = [];
+
+        // --- NEW CALCULATOR ELEMENTS ---
+        const annualSalaryInput = document.getElementById('annualSalaryInput');
+        const monthlyGross = document.getElementById('monthlyGross');
+        const weeklyGross = document.getElementById('weeklyGross');
+        const hourlyRate = document.getElementById('hourlyRate');
+
+        // Initial run to populate default salary breakdown
+        document.addEventListener('DOMContentLoaded', () => {
+             calculateSalaryBreakdown();
+        });
+
+
+        // --- NEW SALARY CALCULATOR LOGIC ---
+
+        function formatCurrency(number) {
+            return number.toLocaleString('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function calculateSalaryBreakdown() {
+            const annual = parseFloat(annualSalaryInput.value);
+
+            if (isNaN(annual) || annual <= 0) {
+                monthlyGross.textContent = '$0.00';
+                weeklyGross.textContent = '$0.00';
+                hourlyRate.textContent = '$0.00';
+                return;
+            }
+
+            // Calculation Constants:
+            const MONTHS_PER_YEAR = 12;
+            const WEEKS_PER_YEAR = 52;
+            const WORK_HOURS_PER_YEAR = 2080; // (40 hours/week * 52 weeks)
+
+            const monthly = annual / MONTHS_PER_YEAR;
+            const weekly = annual / WEEKS_PER_YEAR;
+            const hourly = annual / WORK_HOURS_PER_YEAR;
+
+            monthlyGross.textContent = formatCurrency(monthly);
+            weeklyGross.textContent = formatCurrency(weekly);
+            hourlyRate.textContent = formatCurrency(hourly);
+        }
+        
+        // --- Helper Functions (Existing) ---
+        function showMessage(msg, type = 'success') {
+            messageBox.textContent = msg;
+            messageBox.className = type;
+            messageBox.style.display = 'block';
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3000);
+        }
+        
+        function resetForm() {
+            form.reset();
+            employeeIdInput.value = '';
+            submitButton.textContent = '➕ Create Employee';
+            submitButton.style.backgroundColor = '#10b981';
+        }
+
+        // --- Data Fetching & Rendering (The Fix is here) ---
+        function renderTable(employees) {
+            tableBody.innerHTML = '';
+            if (employees.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No employees found.</td></tr>'; 
+                return;
+            }
+
+            employees.forEach((emp, index) => {
+                const row = tableBody.insertRow();
+                // FIX APPLIED HERE: Removed extra whitespace/tabs between <td> tags
+                row.innerHTML = `
+                    <td>${index + 1}</td><td>${emp.id}</td><td>${emp.name}</td>
+                    <td>$${emp.salary.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="editEmployee(${emp.id}, '${emp.name.replace(/'/g, "\\'")}', ${emp.salary})">✏️ Edit</button>
+                        <button class="action-btn delete-btn" onclick="deleteEmployee(${emp.id})">🗑️ Delete</button>
+                    </td>
+                `;
+            });
+        }
+
+        async function fetchEmployees() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                const employees = await response.json();
+                
+                allEmployees = employees;
+                renderTable(allEmployees);
+            } catch (error) {
+                console.error('Fetch error:', error);
+                showMessage('Error fetching employees. Check server connection.', 'error');
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px; color: red;">Failed to load data.</td></tr>';
+            }
+        }
+        
+        // --- Local Search/Filter (Existing) ---
+        function filterTable() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            
+            const filteredEmployees = allEmployees.filter(emp => {
+                const name = emp.name.toLowerCase();
+                const id = String(emp.id);
+                return name.includes(searchTerm) || id.includes(searchTerm);
+            });
+
+            renderTable(filteredEmployees);
+        }
+
+        // --- CRUD Operations (Existing) ---
+        function editEmployee(id, name, salary) {
+            employeeIdInput.value = id;
+            employeeNameInput.value = name;
+            employeeSalaryInput.value = salary;
+            submitButton.textContent = '💾 Save Changes';
+            submitButton.style.backgroundColor = '#f59e0b';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function deleteEmployee(id) {
+            if (!confirm(`Are you sure you want to delete employee ID ${id}? This action is irreversible.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE',
+                });
+
+                if (!response.ok) throw new Error('Failed to delete employee.');
+                
+                await fetchEmployees();
+                showMessage(`Employee ID ${id} deleted successfully.`, 'success');
+                resetForm();
+
+            } catch (error) {
+                console.error('Delete error:', error);
+                showMessage(`Error deleting employee ID ${id}.`, 'error');
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = employeeIdInput.value;
+            const name = employeeNameInput.value.trim();
+            const salary = parseFloat(employeeSalaryInput.value);
+            
+            if (name === "" || isNaN(salary) || salary <= 0) {
+                 showMessage('Please enter a valid Name and Salary.', 'error');
+                 return;
+            }
+
+            const employeeData = { name, salary };
+            
+            let method = 'POST';
+            let url = API_URL;
+            let successMessage = 'Employee created successfully!';
+            
+            if (id) {
+                method = 'PUT';
+                employeeData.id = parseInt(id);
+                successMessage = 'Employee updated successfully!';
+            }
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(employeeData),
+                });
+
+                if (!response.ok) throw new Error(`API failed with status ${response.status}`);
+                
+                resetForm();
+                
+                await fetchEmployees();
+                showMessage(successMessage);
+
+            } catch (error) {
+                console.error(`${method} error:`, error);
+                showMessage(`Error during employee ${id ? 'update' : 'creation'}.`, 'error');
+            }
+        });
+        
+        clearButton.addEventListener('click', resetForm);
+
+        // Initial fetch when the page loads
+        document.addEventListener('DOMContentLoaded', fetchEmployees);
+    </script>
+</body>
+</html>
